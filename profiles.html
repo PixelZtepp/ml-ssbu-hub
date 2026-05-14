@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Perfiles | ML SSBU HUB</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+</head>
+
+<body>
+
+    <!-- FONDO -->
+    <div class="backgroundGlow"></div>
+    <div class="gridOverlay"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+
+        <div class="logoSection">
+
+            <img src="assets/logo.png">
+
+            <h1>
+                <span>ML</span> SSBU HUB
+            </h1>
+
+        </div>
+
+        <div class="navLinks">
+
+            <a href="index.html">Inicio</a>
+            <a href="ranking.html">Clasificación</a>
+            <a href="top8.html">Top 8</a>
+
+        </div>
+
+    </nav>
+
+    <!-- HEADER -->
+    <section class="pageHeader">
+
+        <h2>PERFIL DE JUGADOR</h2>
+
+        <p>
+            Consulta estadísticas, rivales y progreso competitivo.
+        </p>
+
+    </section>
+
+    <!-- SELECTOR -->
+    <section class="profileSelectorSection">
+
+        <input list="playersProfileList" class="profileSelector" id="profileSelector"
+            placeholder="Selecciona un jugador">
+
+        <datalist id="playersProfileList"></datalist>
+
+    </section>
+
+    <!-- PERFIL -->
+    <section class="profileMainSection">
+
+        <div class="profileMainCard">
+
+            <img id="profileAvatar" class="profileAvatar characterAvatar">
+
+            <h2 id="profileName">---</h2>
+
+            <span class="profileRank" id="profileRank">
+                👑 #1 Global
+            </span>
+
+            <div class="profileStatsGrid">
+
+                <div>
+                    <h3 id="profileWR">0%</h3>
+                    <span>Winrate</span>
+                </div>
+
+                <div>
+                    <h3 id="profileWins">0</h3>
+                    <span>Victorias</span>
+                </div>
+
+                <div>
+                    <h3 id="profileLosses">0</h3>
+                    <span>Derrotas</span>
+                </div>
+
+            </div>
+
+            <!-- PROGRESO -->
+
+            <div class="progressSection">
+
+                <div class="progressInfo">
+
+                    <span>Progreso competitivo</span>
+
+                    <span id="progressText">0 / 0</span>
+
+                </div>
+
+                <div class="progressBar">
+
+                    <div class="progressFill" id="progressFill"></div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- RIVALES -->
+
+    <section class="rivalsSection">
+
+        <div class="rivalsCard">
+
+            <h3>Rivales</h3>
+
+            <div class="rivalsGrid" id="rivalsGrid"></div>
+
+        </div>
+
+    </section>
+
+    <!-- ÚLTIMOS MATCHES -->
+
+    <section class="matchesSection">
+
+        <div class="matchesCard">
+
+            <h3>Últimos resultados</h3>
+
+            <div id="matchesList"></div>
+
+        </div>
+
+    </section>
+
+    <!-- FIREBASE -->
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+    <!-- JS -->
+
+    <script src="js/firebase.js"></script>
+    <script src="js/profiles.js"></script>
+</body>
+
+</html>

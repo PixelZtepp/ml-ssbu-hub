@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ML Crew Hub</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- FUENTES -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+</head>
+
+<body>
+    <!-- FONDO -->
+    <div class="backgroundGlow"></div>
+    <div class="gridOverlay"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+
+        <div class="logoSection">
+
+            <img src="assets/logo.png" alt="Ranking ML Logo">
+
+            <h1>
+                <span>ML</span> SSBU HUB
+            </h1>
+
+        </div>
+
+        <div class="navLinks">
+
+            <a href="ranking.html">Clasificación</a>
+            <a href="profiles.html">Jugadores</a>
+            <a href="top8.html">Top 8</a>
+
+        </div>
+
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+
+        <img src="assets/logo.png" class="heroLogo">
+
+        <h2>ML SSBU HUB</h2>
+
+        <p>HUB OFICIAL DE MYTHIC LEGEND</p>
+
+        <!-- BOTONES -->
+        <div class="mainButtons">
+
+            <a href="ranking.html" class="cardButton">
+
+                <h3>📋 Clasificación</h3>
+
+                <span>
+                    Ver tabla completa
+                </span>
+
+            </a>
+
+            <a href="profiles.html" class="cardButton">
+
+                <h3>👤 Jugadores</h3>
+
+                <span>
+                    Estadísticas de jugadores
+                </span>
+
+            </a>
+
+            <a href="top8.html" class="cardButton">
+
+                <h3>🏆 Top 8</h3>
+
+                <span>
+                    Mejores jugadores
+                </span>
+
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- STATS -->
+    <section class="stats">
+
+        <div class="statCard">
+            <h3 id="playersCount">0</h3>
+            <p>Jugadores</p>
+        </div>
+
+        <div class="statCard">
+            <h3 id="setsCount">0</h3>
+            <p>Sets jugados</p>
+        </div>
+
+        <div class="statCard">
+            <h3 id="matchesCount">0</h3>
+            <p>Matches</p>
+        </div>
+    </section>
+
+    <!-- JUGADOR DESTACADO -->
+
+    <section class="featuredPlayer">
+
+        <div class="featuredCard">
+
+            <span class="featuredTag">
+                🔥 JUGADOR DESTACADO
+            </span>
+
+            <img id="featuredAvatar" class="featuredAvatar characterAvatar">
+
+            <h2 id="featuredName">---</h2>
+
+            <p>
+                Líder actual del ranking.
+            </p>
+
+            <div class="featuredStats">
+
+                <div>
+                    <h3 id="featuredWR">0%</h3>
+                    <span>WR</span>
+                </div>
+
+                <div>
+                    <h3 id="featuredWins">0</h3>
+                    <span>Victorias</span>
+                </div>
+
+                <div>
+                    <h3 id="featuredRank">#-</h3>
+                    <span>Ranking</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FIREBASE -->
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+    <!-- JS -->
+
+    <script src="js/firebase.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>

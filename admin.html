@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Panel | ML SSBU HUB</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+</head>
+
+<body>
+
+    <!-- FONDO -->
+
+    <div class="backgroundGlow"></div>
+    <div class="gridOverlay"></div>
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar">
+
+        <div class="logoSection">
+
+            <img src="assets/logo.png">
+
+            <h1>
+                <span>ML</span> ADMIN
+            </h1>
+
+        </div>
+
+        <div class="navLinks">
+
+            <a href="index.html">Inicio</a>
+            <a href="ranking.html">Ranking</a>
+            <a href="profiles.html">Perfiles</a>
+
+        </div>
+
+    </nav>
+
+    <!-- HEADER -->
+
+    <section class="pageHeader">
+
+        <h2>PANEL ADMINISTRATIVO</h2>
+
+        <p>
+            Gestiona jugadores, resultados y clasificación.
+        </p>
+
+    </section>
+
+    <!-- LOGIN -->
+
+    <section class="controlsSection">
+
+        <div class="controlsCard">
+
+            <button class="saveBtn" id="loginBtn">
+                Login con Google
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- ADMIN CONTROLS -->
+
+    <section class="controlsSection" id="adminPanel">
+
+        <div class="controlsCard">
+
+            <!-- PLAYER MANAGEMENT -->
+
+            <div class="adminGroup">
+
+                <h3>Gestión de jugadores</h3>
+
+                <!-- ADD PLAYER -->
+
+                <div class="scoreControls">
+
+                    <input type="text" id="newPlayerInput" placeholder="Nuevo jugador">
+
+                    <button class="saveBtn" id="addPlayerBtn">
+
+                        Agregar jugador
+
+                    </button>
+
+                </div>
+
+                <!-- DELETE PLAYER -->
+
+                <div class="scoreControls">
+
+                    <input list="playersList" id="deletePlayerSelect" placeholder="Jugador a eliminar">
+
+                    <button class="resetBtn" id="deletePlayerBtn">
+
+                        Eliminar jugador
+
+                    </button>
+
+                </div>
+
+                <!-- RENAME PLAYER -->
+
+                <div class="scoreControls">
+
+                    <input list="playersList" id="renamePlayerSelect" placeholder="Jugador a renombrar">
+
+                    <input type="text" id="renameInput" placeholder="Nuevo nombre">
+
+                    <button class="saveBtn" id="renameBtn">
+
+                        Actualizar nombre
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- MATCH MANAGEMENT -->
+
+            <div class="adminGroup">
+
+                <h3>Gestión de resultados</h3>
+
+                <!-- MATCH SELECTORS -->
+
+                <div class="playerSelectors">
+
+                    <input list="playersList" id="p1" placeholder="Jugador 1">
+
+                    <span>VS</span>
+
+                    <input list="playersList" id="p2" placeholder="Jugador 2">
+
+                    <button id="clearSelectionBtn">
+                        Limpiar
+                    </button>
+
+                </div>
+
+                <datalist id="playersList"></datalist>
+
+                <!-- SCORE -->
+
+                <div class="scoreControls">
+
+                    <input type="text" id="scoreInput" placeholder="5-3">
+
+                    <button class="saveBtn" id="saveBtn">
+
+                        Guardar
+
+                    </button>
+
+                    <button class="resetBtn" id="resetBtn">
+
+                        Borrar
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- MATRIX -->
+
+    <section class="matrixSection">
+
+        <div class="matrixCard">
+
+            <div class="matrixHeader">
+
+                <h3>Matriz Administrativa</h3>
+
+                <span>
+                    Panel de edición completo
+                </span>
+
+            </div>
+
+            <div class="matrixContainer">
+
+                <table class="rankingTable"></table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FIREBASE -->
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+    <!-- JS -->
+
+    <script src="js/firebase.js"></script>
+    <script src="js/admin.js"></script>
+
+</body>
+
+</html>

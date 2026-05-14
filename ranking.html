@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Clasificación | ML SSBU HUB</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+</head>
+
+<body>
+
+    <!-- FONDO -->
+    <div class="backgroundGlow"></div>
+    <div class="gridOverlay"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+
+        <div class="logoSection">
+
+            <img src="assets/logo.png">
+
+            <h1>
+                <span>ML</span> SSBU HUB
+            </h1>
+
+        </div>
+
+        <div class="navLinks">
+
+            <a href="index.html">Inicio</a>
+            <a href="profiles.html">Jugadores</a>
+            <a href="top8.html">Top 8</a>
+
+        </div>
+
+    </nav>
+
+    <!-- HEADER -->
+    <section class="pageHeader">
+
+        <h2>RANKING ML</h2>
+
+        <p>
+            Consulta resultados de las rankeds.
+        </p>
+
+    </section>
+
+    <!-- CONTROLES -->
+    <section class="controlsSection">
+
+        <div class="controlsCard">
+
+            <div class="playerSelectors">
+
+                <input list="playersList" id="p1" placeholder="Jugador 1">
+
+                <datalist id="playersList"></datalist>
+
+                <span>VS</span>
+
+                <input list="playersList" id="p2" placeholder="Jugador 2">
+
+                <datalist id="playersList"></datalist>
+
+                <button id="clearSelectionBtn">
+                    Limpiar
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- MATRIZ -->
+    <section class="matrixSection">
+
+        <div class="matrixCard">
+
+            <div class="matrixHeader">
+
+                <h3>Tabla de Clasificación</h3>
+
+                <span>
+                    Resultados globales de la crew.
+                </span>
+
+            </div>
+
+            <!-- TABLA -->
+            <div class="matrixContainer">
+
+                <table class="rankingTable"></table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FIREBASE -->
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+    <!-- JS -->
+
+    <script src="js/firebase.js"></script>
+    <script src="js/ranking.js"></script>
+</body>
+
+</html>
