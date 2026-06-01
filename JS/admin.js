@@ -1,574 +1,244 @@
-// ADMIN
+const ADMIN_EMAIL = "luisangellc1510@gmail.com";
 
-const isAdmin = true;
-
-// DATA
-
+let isAdmin = false;
 let players = [];
 let scores = {};
 
 firebase.auth().onAuthStateChanged((user) => {
+    isAdmin = Boolean(user && user.email === ADMIN_EMAIL);
 
-    if (user) {
-
-        // TU CORREO ADMIN
-
-        if (user.email === "luisangellc1510@gmail.com") {
-
-            isAdmin = true;
-
-            applyPermissions();
-        }
-    }
+    updateAdminVisibility();
 });
 
-// SAVE
-
 async function save() {
-
-    await db.collection("ranking")
-        .doc("data")
-        .set({
-            players,
-            scores
-        });
+    await MLHub.saveRankingData(players, scores);
 }
-
-// DELETE
 
 async function deletePlayer(playerName) {
+    players = players.filter((player) => player !== playerName);
 
-    // ELIMINAR PLAYER
+    scores = Object.fromEntries(
+        Object.entries(scores).filter(([key]) => {
+            const [p1, p2] = key.split("_");
 
-    players =
-        players.filter(
-            p => p !== playerName
-        );
-
-    // ELIMINAR SCORES
-
-    for (let key in scores) {
-
-        if (key.includes(playerName + "_") ||
-            key.includes("_" + playerName)) {
-
-            delete scores[key];
-        }
-    }
-
-    await save();
-}
-
-// UPDATE
-
-async function renamePlayer(oldName, newName) {
-
-    if (!newName.trim()) return;
-
-    // PLAYERS
-
-    players = players.map(player =>
-
-        player === oldName
-            ? newName
-            : player
+            return p1 !== playerName && p2 !== playerName;
+        })
     );
 
-    // SCORES NUEVOS
+    await save();
+}
 
-    let updatedScores = {};
+async function renamePlayer(oldName, newName) {
+    const cleanName = newName.trim();
+    if (!cleanName) return;
 
-    for (let key in scores) {
+    players = players.map((player) =>
+        player === oldName ? cleanName : player
+    );
 
-        let [p1, p2] = key.split("_");
+    scores = Object.fromEntries(
+        Object.entries(scores).map(([key, score]) => {
+            const [p1, p2] = key.split("_");
+            const newKey = MLHub.getScoreKey(
+                p1 === oldName ? cleanName : p1,
+                p2 === oldName ? cleanName : p2
+            );
 
-        if (p1 === oldName) p1 = newName;
-        if (p2 === oldName) p2 = newName;
-
-        updatedScores[p1 + "_" + p2] =
-            scores[key];
-    }
-
-    scores = updatedScores;
+            return [newKey, score];
+        })
+    );
 
     await save();
 }
 
-// LOAD
-
 function loadData() {
+    MLHub.subscribeRankingData((data) => {
+        players = data.players;
+        scores = data.scores;
 
-    db.collection("ranking")
-        .doc("data")
-        .onSnapshot((doc) => {
-
-            if (doc.exists) {
-
-                const data = doc.data();
-
-                players = data.players || [];
-                scores = data.scores || {};
-            }
-
-            renderMatrix();
-        });
+        renderMatrix();
+    });
 }
 
 function renderMatrix() {
-
     const table = document.querySelector(".rankingTable");
+    const p1 = document.getElementById("p1");
+    const p2 = document.getElementById("p2");
 
-    const selectedP1 = document.getElementById("p1")?.value;
-    const selectedP2 = document.getElementById("p2")?.value;
-
-    table.innerHTML = "";
-
-    // HEADER
-
-    let header = table.insertRow();
-
-    header.insertCell();
-
-    players.forEach(player => {
-
-        let th = document.createElement("th");
-
-        th.innerText = player;
-
-        if (player === selectedP1 || player === selectedP2) {
-            th.classList.add("highlightHeader");
-        }
-
-        header.appendChild(th);
-    });
-
-    // FILAS
-
-    players.forEach((rowPlayer, i) => {
-
-        let row = table.insertRow();
-
-        let nameCell = document.createElement("th");
-
-        nameCell.innerText = rowPlayer;
-
-        if (rowPlayer === selectedP1 || rowPlayer === selectedP2) {
-            nameCell.classList.add("highlightHeader");
-        }
-
-        row.appendChild(nameCell);
-
-        players.forEach((colPlayer, j) => {
-
-            let cell = row.insertCell();
-
-            const shouldHighlight = (
-                rowPlayer === selectedP1 ||
-                rowPlayer === selectedP2 ||
-                colPlayer === selectedP1 ||
-                colPlayer === selectedP2
-            );
-
-            // DIAGONAL
-
-            if (i === j) {
-
-                cell.classList.add("emptyCell");
-
-                return;
-            }
-
-            let key = rowPlayer + "_" + colPlayer;
-
-            // SCORE
-
-            if (scores[key]) {
-
-                cell.innerText = scores[key];
-
-                let [a, b] = scores[key]
-                    .split("-")
-                    .map(Number);
-
-                if (a > b) {
-
-                    cell.classList.add("winCell");
-                }
-
-                else if (a < b) {
-
-                    cell.classList.add("loseCell");
-                }
-
-                else if (shouldHighlight) {
-
-                    cell.classList.add("highlightCell");
-                }
-            } else if (shouldHighlight) {
-
-                cell.classList.add("highlightCell");
-            }
-        });
-    });
-
+    MLHub.renderRankingMatrix(table, players, scores, [p1?.value, p2?.value]);
     updateSelectors();
     applyPermissions();
 }
 
-function getRankingData() {
-
-    let stats = {};
-
-    // INICIALIZAR JUGADORES
-
-    players.forEach(player => {
-
-        stats[player] = {
-            wins: 0,
-            losses: 0
-        };
-    });
-
-    // RECORRER SCORES
-
-    for (let key in scores) {
-
-        const [player] = key.split("_");
-
-        const [a, b] = scores[key]
-            .split("-")
-            .map(Number);
-
-        if (a > b) {
-
-            stats[player].wins++;
-        }
-
-        else if (a < b) {
-
-            stats[player].losses++;
-        }
-    }
-
-    // FORMATEAR
-
-    let ranking = Object.entries(stats)
-        .map(([name, data]) => {
-
-            const total =
-                data.wins + data.losses;
-
-            const wr =
-                total > 0
-                    ? (data.wins / total) * 100
-                    : 0;
-
-            return {
-
-                name,
-
-                wins: data.wins,
-
-                losses: data.losses,
-
-                wr: wr.toFixed(1)
-            };
-        });
-
-    // ORDENAR
-
-    ranking.sort((a, b) => {
-
-        return (
-            b.wins - a.wins ||
-            b.wr - a.wr
-        );
-    });
-
-    return ranking;
-}
-
 function updateSelectors() {
-
-    const p1 =
-        document.getElementById("p1");
-
-    const p2 =
-        document.getElementById("p2");
-
-    const deleteSelect =
-        document.getElementById("deletePlayerSelect");
-
-    const renameSelect =
-        document.getElementById("renamePlayerSelect");
-
-    const playersList =
-        document.getElementById("playersList");
-
-    // GUARDAR VALORES ACTUALES
+    const p1 = document.getElementById("p1");
+    const p2 = document.getElementById("p2");
+    const deleteSelect = document.getElementById("deletePlayerSelect");
+    const renameSelect = document.getElementById("renamePlayerSelect");
+    const playersList = document.getElementById("playersList");
 
     const selected1 = p1.value;
     const selected2 = p2.value;
+    const selectedDelete = deleteSelect.value;
+    const selectedRename = renameSelect.value;
 
-    const selectedDelete =
-        deleteSelect.value;
-
-    const selectedRename =
-        renameSelect.value;
-
-    // LIMPIAR LISTA
-
-    playersList.innerHTML = "";
-
-    // RELLENAR DATALIST
-
-    players.forEach(player => {
-
-        playersList.innerHTML += `
-            <option value="${player}">
-        `;
-    });
-
-    // RESTAURAR VALORES
+    MLHub.fillDatalist(playersList, players);
 
     p1.value = selected1;
     p2.value = selected2;
-
     deleteSelect.value = selectedDelete;
     renameSelect.value = selectedRename;
 }
 
 function applyPermissions() {
+    ["scoreInput", "saveBtn", "resetBtn"].forEach((id) => {
+        const element = document.getElementById(id);
+        if (element) element.style.display = isAdmin ? "" : "none";
+    });
+}
 
-    const scoreInput =
-        document.getElementById("scoreInput");
+function updateAdminVisibility() {
+    const adminPanel = document.getElementById("adminPanel");
 
-    const saveBtn =
-        document.getElementById("saveBtn");
-
-    const resetBtn =
-        document.getElementById("resetBtn");
-
-    if (!isAdmin) {
-
-        scoreInput.style.display = "none";
-
-        saveBtn.style.display = "none";
-
-        resetBtn.style.display = "none";
+    if (adminPanel) {
+        adminPanel.style.display = isAdmin ? "" : "none";
     }
+
+    applyPermissions();
 }
 
 function setupControls() {
-
-    const saveBtn = document.getElementById("saveBtn");
-
-    const addPlayerBtn =
-        document.getElementById("addPlayerBtn");
-
-    addPlayerBtn.addEventListener("click", async () => {
-
-        const input =
-            document.getElementById("newPlayerInput");
-
-        const newPlayer =
-            input.value.trim();
-
-        // VALIDACIONES
-
-        if (!newPlayer) return;
-
-        if (players.some(p => p.toLowerCase() === newPlayer.toLowerCase())) {
-            alert("Ese jugador ya existe.");
-
-            return;
-        }
-
-        // AGREGAR
-
-        players.push(newPlayer);
-
-        // GUARDAR
-
-        await save();
-
-        // LIMPIAR INPUT
-
-        input.value = "";
-    });
-
-    saveBtn.addEventListener("click", async () => {
-
-        const p1 = document.getElementById("p1").value;
-        const p2 = document.getElementById("p2").value;
-        const score = document.getElementById("scoreInput").value;
-
-        if (!p1 || !p2 || !score) return;
-
-        if (p1 === p2) return;
-
-        if (!score.includes("-")) return;
-
-        let [a, b] = score.split("-").map(Number);
-
-        const existingScore =
-            scores[p1 + "_" + p2];
-
-        if (existingScore) {
-
-            const confirmOverwrite =
-                confirm(
-                    `Ya existe un resultado (${existingScore}). ¿Deseas sobrescribirlo?`
-                );
-
-            if (!confirmOverwrite) return;
-        }
-
-        scores[p1 + "_" + p2] = score;
-        scores[p2 + "_" + p1] = b + "-" + a;
-
-        await save();
-
-        document.getElementById("scoreInput").value = "";
-    });
-
+    document.getElementById("addPlayerBtn").addEventListener("click", addPlayer);
+    document.getElementById("saveBtn").addEventListener("click", saveScore);
+    document.getElementById("resetBtn").addEventListener("click", resetScore);
     document.getElementById("p1").addEventListener("input", renderMatrix);
     document.getElementById("p2").addEventListener("input", renderMatrix);
 
-    document
-        .getElementById("resetBtn")
-        .addEventListener("click", async () => {
+    document.getElementById("clearSelectionBtn").addEventListener("click", () => {
+        document.getElementById("p1").value = "";
+        document.getElementById("p2").value = "";
 
-            const p1 =
-                document.getElementById("p1").value;
-
-            const p2 =
-                document.getElementById("p2").value;
-
-            if (!p1 || !p2) return;
-
-            // ELIMINAR AMBAS DIRECCIONES
-
-            const existingScore =
-                scores[p1 + "_" + p2];
-
-            if (!existingScore) {
-                alert("No existe un resultado entre esos jugadores.");
-
-                return;
-            }
-
-            const confirmDelete =confirm(`¿Eliminar el resultado ${existingScore} entre ${p1} y ${p2}?`);
-
-            if (!confirmDelete) return;
-
-            delete scores[p1 + "_" + p2];
-            delete scores[p2 + "_" + p1];
-
-            // GUARDAR
-
-            await save();
-
-            // LIMPIAR INPUT
-
-            document.getElementById("scoreInput")
-                .value = "";
-        });
-
-    document
-        .getElementById("clearSelectionBtn")
-        .addEventListener("click", () => {
-
-            document.getElementById("p1").value = "";
-            document.getElementById("p2").value = "";
-
-            renderMatrix();
-        });
-
-    // DELETE
+        renderMatrix();
+    });
 
     document
         .getElementById("deletePlayerBtn")
-        .addEventListener("click", async () => {
-
-            const player =
-                document.getElementById("deletePlayerSelect")
-                    .value;
-
-            if (!player) return;
-
-            const confirmDelete =
-                confirm(
-                    `¿Eliminar a ${player}?`
-                );
-
-            if (!confirmDelete) return;
-
-            await deletePlayer(player);
-        });
-
-    // RENAME
+        .addEventListener("click", handleDeletePlayer);
 
     document
         .getElementById("renameBtn")
-        .addEventListener("click", async () => {
+        .addEventListener("click", handleRenamePlayer);
+}
 
-            const oldName =
-                document.getElementById("renamePlayerSelect")
-                    .value;
+async function addPlayer() {
+    const input = document.getElementById("newPlayerInput");
+    const newPlayer = input.value.trim();
 
-            const newName =
-                document.getElementById("renameInput")
-                    .value;
+    if (!newPlayer) return;
 
-            if (!oldName || !newName) return;
+    if (players.some((player) => player.toLowerCase() === newPlayer.toLowerCase())) {
+        alert("Ese jugador ya existe.");
+        return;
+    }
 
-            if (players.some(p => p.toLowerCase() === newName.toLowerCase())) {
-                alert("Ese nombre ya existe.");
+    players.push(newPlayer);
+    await save();
 
-                return;
-            }
+    input.value = "";
+}
 
-            const confirmRename = confirm(`¿Cambiar "${oldName}" por "${newName}"?`);
+async function saveScore() {
+    const p1 = document.getElementById("p1").value;
+    const p2 = document.getElementById("p2").value;
+    const scoreInput = document.getElementById("scoreInput");
+    const parsedScore = MLHub.parseScore(scoreInput.value);
 
-            if (!confirmRename) return;
+    if (!p1 || !p2 || !parsedScore || p1 === p2) return;
 
-            await renamePlayer(oldName, newName);
+    const score = MLHub.formatScore(parsedScore.a, parsedScore.b);
+    const existingScore = scores[MLHub.getScoreKey(p1, p2)];
 
-            document.getElementById("renameInput")
-                .value = "";
-        });
+    if (existingScore) {
+        const confirmOverwrite = confirm(
+            `Ya existe un resultado (${existingScore}). ¿Deseas sobrescribirlo?`
+        );
+
+        if (!confirmOverwrite) return;
+    }
+
+    scores[MLHub.getScoreKey(p1, p2)] = score;
+    scores[MLHub.getScoreKey(p2, p1)] = MLHub.formatScore(
+        parsedScore.b,
+        parsedScore.a
+    );
+
+    await save();
+
+    scoreInput.value = "";
+}
+
+async function resetScore() {
+    const p1 = document.getElementById("p1").value;
+    const p2 = document.getElementById("p2").value;
+
+    if (!p1 || !p2) return;
+
+    const scoreKey = MLHub.getScoreKey(p1, p2);
+    const reverseScoreKey = MLHub.getScoreKey(p2, p1);
+    const existingScore = scores[scoreKey];
+
+    if (!existingScore) {
+        alert("No existe un resultado entre esos jugadores.");
+        return;
+    }
+
+    const confirmDelete = confirm(
+        `¿Eliminar el resultado ${existingScore} entre ${p1} y ${p2}?`
+    );
+
+    if (!confirmDelete) return;
+
+    delete scores[scoreKey];
+    delete scores[reverseScoreKey];
+
+    await save();
+
+    document.getElementById("scoreInput").value = "";
+}
+
+async function handleDeletePlayer() {
+    const player = document.getElementById("deletePlayerSelect").value;
+
+    if (!player) return;
+
+    const confirmDelete = confirm(`¿Eliminar a ${player}?`);
+    if (!confirmDelete) return;
+
+    await deletePlayer(player);
+}
+
+async function handleRenamePlayer() {
+    const oldName = document.getElementById("renamePlayerSelect").value;
+    const newNameInput = document.getElementById("renameInput");
+    const newName = newNameInput.value.trim();
+
+    if (!oldName || !newName) return;
+
+    if (players.some((player) => player.toLowerCase() === newName.toLowerCase())) {
+        alert("Ese nombre ya existe.");
+        return;
+    }
+
+    const confirmRename = confirm(`¿Cambiar "${oldName}" por "${newName}"?`);
+    if (!confirmRename) return;
+
+    await renamePlayer(oldName, newName);
+
+    newNameInput.value = "";
 }
 
 loadData();
 setupControls();
+updateAdminVisibility();
 
-document
-    .getElementById("loginBtn")
-    .addEventListener("click", login);
-
-firebase.auth().onAuthStateChanged((user) => {
-
-    const adminPanel =
-        document.getElementById("adminPanel");
-
-    if (!user) {
-
-        adminPanel.style.display = "none";
-
-        return;
-    }
-
-    if (
-        user.email ===
-        "luisangellc1510@gmail.com"
-    ) {
-
-        adminPanel.style.display = "block";
-    }
-
-    else {
-
-        adminPanel.style.display = "none";
-    }
-});
+document.getElementById("loginBtn").addEventListener("click", login);

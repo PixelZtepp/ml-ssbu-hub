@@ -1,175 +1,123 @@
 let players = [];
 let scores = {};
 
-// LOAD DATA
-
 function loadData() {
+    MLHub.subscribeRankingData((data) => {
+        players = data.players;
+        scores = data.scores;
 
-    db.collection("ranking")
-        .doc("data")
-        .onSnapshot((doc) => {
-
-            if (doc.exists) {
-
-                const data = doc.data();
-
-                players = data.players || [];
-                scores = data.scores || {};
-            }
-
-            renderTop8();
-        });
-}
-
-// RANKING
-
-function getRankingData() {
-
-    let stats = {};
-
-    players.forEach(player => {
-
-        stats[player] = {
-            wins: 0,
-            losses: 0
-        };
+        renderTop8();
     });
-
-    for (let key in scores) {
-
-        const [player] = key.split("_");
-
-        const [a, b] = scores[key]
-            .split("-")
-            .map(Number);
-
-        if (a > b) {
-            stats[player].wins++;
-        }
-
-        else if (a < b) {
-            stats[player].losses++;
-        }
-    }
-
-    let ranking = Object.entries(stats)
-        .map(([name, data]) => {
-
-            const total =
-                data.wins + data.losses;
-
-            const wr =
-                total > 0
-                    ? (data.wins / total) * 100
-                    : 0;
-
-            return {
-
-                name,
-
-                wins: data.wins,
-
-                losses: data.losses,
-
-                wr: wr.toFixed(1)
-            };
-        });
-
-    ranking.sort((a, b) => {
-
-        return (
-            b.wins - a.wins ||
-            b.wr - a.wr
-        );
-    });
-
-    return ranking;
 }
 
 function renderTop8() {
+    const ranking = MLHub.calculateRanking(players, scores);
+    const podium = document.getElementById("podiumContainer");
+    const leaderboard = document.getElementById("leaderboardList");
 
-    const ranking = getRankingData();
-
-    const podium =
-        document.getElementById("podiumContainer");
-
-    const leaderboard =
-        document.getElementById("leaderboardList");
-
-    podium.innerHTML = "";
-    leaderboard.innerHTML = "";
-
-    // TOP 3
-
-    const top3 = ranking.slice(0, 3);
+    podium.textContent = "";
+    leaderboard.textContent = "";
 
     const podiumClasses = [
         "silverCard",
         "goldCard mainPodium",
         "bronzeCard"
     ];
-
-    const podiumIcons = [
-        "🥈 #2",
-        "👑 #1",
-        "🥉 #3"
-    ];
-
-    const podiumOrder = [
-        top3[1],
-        top3[0],
-        top3[2]
-    ];
+    const podiumIcons = ["🥈 #2", "👑 #1", "🥉 #3"];
+    const podiumOrder = [ranking[1], ranking[0], ranking[2]];
 
     podiumOrder.forEach((player, index) => {
-
         if (!player) return;
 
-        podium.innerHTML += `
-
-        <div class="podiumCard ${podiumClasses[index]}">
-
-            <span class="podiumPlace">
-                ${podiumIcons[index]}
-            </span>
-
-            <img
-                class="characterAvatar"
-                src="assets/SplashArt/${player.name.toLowerCase()}.png">
-
-            <h3>${player.name}</h3>
-
-            <p>${player.wr}% WR</p>
-
-        </div>
-        `;
+        podium.appendChild(
+            createPodiumCard(player, podiumClasses[index], podiumIcons[index])
+        );
     });
-
-    // 4-8
 
     ranking.slice(3, 8).forEach((player, index) => {
-
-        leaderboard.innerHTML += `
-
-        <div class="leaderboardItem">
-
-            <span>#${index + 4}</span>
-
-        <div class="leaderboardPlayer">
-
-            <img
-                class="stockIcon"
-                src="assets/Stocks/${player.name.toLowerCase()}_s.png">
-
-            <span>${player.name}</span>
-
-        </div>
-
-            <span>${player.wr}% WR</span>
-
-        </div>
-        `;
+        leaderboard.appendChild(createLeaderboardItem(player, index + 4));
     });
+}
+
+function createPodiumCard(player, cardClass, placeLabel) {
+    const card = MLHub.createElement("div", {
+        className: `podiumCard ${cardClass}`
+    });
+    const record = MLHub.createElement("p");
+
+    record.append(
+        MLHub.createElement("span", {
+            className: "winsText",
+            text: `${player.wins}V`
+        }),
+        document.createTextNode("-"),
+        MLHub.createElement("span", {
+            className: "lossesText",
+            text: `${player.losses}D`
+        })
+    );
+
+    card.append(
+        MLHub.createElement("span", {
+            className: "podiumPlace",
+            text: placeLabel
+        }),
+        MLHub.createElement("img", {
+            className: "characterAvatar",
+            src: MLHub.getSplashPath(player.name),
+            alt: player.name
+        }),
+        MLHub.createElement("h3", { text: player.name }),
+        MLHub.createElement("p", { text: `${player.wr}% WR` }),
+        record
+    );
+
+    return card;
+}
+
+function createLeaderboardItem(player, position) {
+    const item = MLHub.createElement("div", {
+        className: "leaderboardItem"
+    });
+    const playerInfo = MLHub.createElement("div", {
+        className: "leaderboardPlayer"
+    });
+    const record = MLHub.createElement("div", {
+        className: "leaderboardRecord"
+    });
+
+    playerInfo.append(
+        MLHub.createElement("img", {
+            className: "stockIcon",
+            src: MLHub.getStockPath(player.name),
+            alt: player.name
+        }),
+        MLHub.createElement("span", { text: player.name })
+    );
+
+    record.append(
+        MLHub.createElement("span", {
+            className: "winsText",
+            text: `${player.wins}V`
+        }),
+        document.createTextNode("-"),
+        MLHub.createElement("span", {
+            className: "lossesText",
+            text: `${player.losses}D`
+        })
+    );
+
+    item.append(
+        MLHub.createElement("span", { text: `#${position}` }),
+        playerInfo,
+        record,
+        MLHub.createElement("span", {
+            className: "wrText",
+            text: `${player.wr}% WR`
+        })
+    );
+
+    return item;
 }
 
 loadData();

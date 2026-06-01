@@ -467,7 +467,9 @@ body {
 
     right: 40px;
 
-    width: 120px;
+    width: 150px;
+
+    height: 150px;
 
     filter:
         drop-shadow(0 0 15px rgba(20, 184, 212, 0.5));
@@ -603,21 +605,40 @@ body {
     flex-wrap: wrap;
 }
 
-.playerSelectors select {
+.playerSelectors input {
 
-    width: 240px;
+    width: 220px;
 
-    padding: 14px;
+    padding: 14px 18px;
 
-    border-radius: 12px;
+    border-radius: 14px;
 
     border: none;
 
-    background: #111827;
+    outline: none;
+
+    background: rgba(15, 23, 42, 0.9);
 
     color: white;
 
     font-size: 1rem;
+
+    font-weight: 500;
+
+    transition: 0.3s;
+}
+
+.playerSelectors input::placeholder {
+
+    color: #94a3b8;
+}
+
+.playerSelectors input:focus {
+
+    box-shadow:
+        0 0 0 2px rgba(20, 184, 212, 0.45);
+
+    background: rgba(15, 23, 42, 1);
 }
 
 .playerSelectors span {
@@ -849,7 +870,7 @@ body {
         padding: 20px;
     }
 
-    .playerSelectors select {
+    .playerSelectors input {
 
         width: 100%;
     }
@@ -1190,7 +1211,9 @@ body {
 
 .podiumCard img {
 
-    width: 110px;
+    width: 120px;
+
+    height: 120px;
 
     margin-bottom: 20px;
 }
@@ -1324,7 +1347,7 @@ body {
 
     display: grid;
 
-    grid-template-columns: 70px 1fr 120px;
+    grid-template-columns: 70px 1fr 120px 120px;
 
     align-items: center;
 
@@ -1343,7 +1366,7 @@ body {
 
     align-items: center;
 
-    gap: 12px;
+    gap: 14px;
 }
 
 .leaderboardItem:hover {
@@ -1353,14 +1376,14 @@ body {
     border: 1px solid rgba(20, 184, 212, 0.35);
 }
 
-.leaderboardItem span:first-child {
+.leaderboardItem > span:first-child {
 
     color: #14b8d4;
 
     font-weight: bold;
 }
 
-.leaderboardItem span:last-child {
+.leaderboardItem > span:last-child {
 
     text-align: right;
 
@@ -1505,6 +1528,8 @@ body {
 
         width: 120px;
 
+        height: 120px;
+
         margin: 0 auto 20px auto;
 
         display: block;
@@ -1543,15 +1568,6 @@ body {
     }
 }
 
-.leaderboardPlayer {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 14px;
-}
-
 .stockIcon {
 
     width: 64px;
@@ -1571,27 +1587,6 @@ body {
 
     box-shadow:
         0 0 25px rgba(20, 184, 212, 0.45);
-}
-
-.profileAvatar {
-
-    width: 130px;
-
-    height: 130px;
-}
-
-.featuredAvatar {
-
-    width: 150px;
-
-    height: 150px;
-}
-
-.podiumCard img {
-
-    width: 120px;
-
-    height: 120px;
 }
 
 @media (max-width: 768px){
@@ -1637,12 +1632,12 @@ body {
         gap: 10px;
     }
 
-    .leaderboardItem span:first-child{
+    .leaderboardItem > span:first-child{
 
         justify-self: center;
     }
 
-    .leaderboardItem span:last-child{
+    .leaderboardItem > span:last-child{
 
         text-align: center;
     }
@@ -1655,38 +1650,39 @@ body {
     }
 }
 
-.playerSelectors input{
+.winsText{
 
-    width: 220px;
+    color: #6ee7b7 !important;
 
-    padding: 14px 18px;
-
-    border-radius: 14px;
-
-    border: none;
-
-    outline: none;
-
-    background: rgba(15, 23, 42, 0.9);
-
-    color: white;
-
-    font-size: 1rem;
-
-    font-weight: 500;
-
-    transition: 0.3s;
+    font-weight: 700;
 }
 
-.playerSelectors input::placeholder{
+.lossesText{
 
-    color: #94a3b8;
+    color: #fca5a5 !important;
+
+    font-weight: 700;
 }
 
-.playerSelectors input:focus{
+.leaderboardRecord{
 
-    box-shadow:
-        0 0 0 2px rgba(20, 184, 212, 0.45);
+    display: flex;
 
-    background: rgba(15, 23, 42, 1);
+    align-items: center;
+
+    gap: 4px;
+
+    justify-content: center;
+
+    text-align: center;
+
+    font-weight: 600;
 }
+
+.wrText{
+
+    text-align: right;
+
+    color: #ff7a59;
+}
+

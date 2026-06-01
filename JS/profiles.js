@@ -1,320 +1,156 @@
 let players = [];
 let scores = {};
 
-// LOAD
-
 function loadData() {
+    MLHub.subscribeRankingData((data) => {
+        players = data.players;
+        scores = data.scores;
 
-    db.collection("ranking")
-        .doc("data")
-        .onSnapshot((doc) => {
-
-            if (doc.exists) {
-
-                const data = doc.data();
-
-                players = data.players || [];
-                scores = data.scores || {};
-            }
-
-            updateSelector();
-        });
+        updateSelector();
+    });
 }
-
-// SELECTOR
 
 function updateSelector() {
+    const selector = document.getElementById("profileSelector");
+    const list = document.getElementById("playersProfileList");
+    const currentPlayer = selector.value;
 
-    const selector =
-        document.getElementById("profileSelector");
+    MLHub.fillDatalist(list, players);
 
-    const list =
-        document.getElementById("playersProfileList");
-
-    list.innerHTML = "";
-
-    players.forEach(player => {
-
-        list.innerHTML += `
-            <option value="${player}">
-        `;
-    });
-
-    if(players.length > 0){
-
-        selector.value = players[0];
-
-        renderProfile(players[0]);
-    }
-}
-
-document
-    .getElementById("profileSelector")
-    .addEventListener("input", (e) => {
-
-        renderProfile(e.target.value);
-    });
-
-// RANKING
-
-function getRankingData() {
-
-    let stats = {};
-
-    players.forEach(player => {
-
-        stats[player] = {
-            wins: 0,
-            losses: 0
-        };
-    });
-
-    for (let key in scores) {
-
-        const [player] = key.split("_");
-
-        const [a, b] = scores[key]
-            .split("-")
-            .map(Number);
-
-        if (a > b) {
-            stats[player].wins++;
-        }
-
-        else if (a < b) {
-            stats[player].losses++;
-        }
+    if (players.length === 0) {
+        clearProfile();
+        return;
     }
 
-    let ranking = Object.entries(stats)
-        .map(([name, data]) => {
+    const selectedPlayer = players.includes(currentPlayer)
+        ? currentPlayer
+        : players[0];
 
-            const total =
-                data.wins + data.losses;
-
-            const wr =
-                total > 0
-                    ? (data.wins / total) * 100
-                    : 0;
-
-            return {
-
-                name,
-
-                wins: data.wins,
-
-                losses: data.losses,
-
-                wr: wr.toFixed(1)
-            };
-        });
-
-    ranking.sort((a, b) => {
-
-        return (
-            b.wins - a.wins ||
-            b.wr - a.wr
-        );
-    });
-
-    return ranking;
+    selector.value = selectedPlayer;
+    renderProfile(selectedPlayer);
 }
 
-// PROFILE
+function clearProfile() {
+    MLHub.setText("profileName", "---");
+    MLHub.setText("profileRank", "#- Global");
+    MLHub.setText("profileWR", "0%");
+    MLHub.setText("profileWins", "0");
+    MLHub.setText("profileLosses", "0");
+    MLHub.setText("progressText", "0 / 0");
+
+    document.getElementById("progressFill").style.width = "0%";
+    document.getElementById("rivalsGrid").textContent = "";
+    document.getElementById("matchesList").textContent = "";
+}
 
 function renderProfile(playerName) {
+    const ranking = MLHub.calculateRanking(players, scores);
+    const player = ranking.find((item) => item.name === playerName);
 
-    const ranking = getRankingData();
+    if (!player) {
+        clearProfile();
+        return;
+    }
 
-    const player =
-        ranking.find(
-            p => p.name === playerName
-        );
+    const rank = ranking.findIndex((item) => item.name === player.name) + 1;
 
-    if (!player) return;
-
-    // NAME
-
-    document.getElementById("profileName")
-        .innerText = player.name;
-
-    document.getElementById("profileAvatar")
-        .src =
-        `assets/SplashArt/${player.name.toLowerCase()}.png`;
-
-    // WR
-
-    document.getElementById("profileWR")
-        .innerText = player.wr + "%";
-
-    // WINS
-
-    document.getElementById("profileWins")
-        .innerText = player.wins;
-
-    // LOSSES
-
-    document.getElementById("profileLosses")
-        .innerText = player.losses;
-
-    // RANK
-
-    const rank =
-        ranking.findIndex(
-            p => p.name === player.name
-        ) + 1;
-
-    document.getElementById("profileRank")
-        .innerText = `👑 #${rank} Global`;
+    MLHub.setText("profileName", player.name);
+    MLHub.setImage(
+        "profileAvatar",
+        MLHub.getSplashPath(player.name),
+        player.name
+    );
+    MLHub.setText("profileWR", `${player.wr}%`);
+    MLHub.setText("profileWins", player.wins);
+    MLHub.setText("profileLosses", player.losses);
+    MLHub.setText("profileRank", `👑 #${rank} Global`);
 
     renderRivals(player.name);
     renderMatches(player.name);
     updateProgress(player.name);
 }
 
-// RIVALS
-
 function renderRivals(playerName) {
+    const grid = document.getElementById("rivalsGrid");
 
-    const grid =
-        document.getElementById("rivalsGrid");
+    grid.textContent = "";
 
-    grid.innerHTML = "";
-
-    players.forEach(opponent => {
-
+    players.forEach((opponent) => {
         if (opponent === playerName) return;
 
-        const key =
-            playerName + "_" + opponent;
+        const hasPlayed = Boolean(
+            scores[MLHub.getScoreKey(playerName, opponent)]
+        );
+        const item = MLHub.createElement("div", {
+            className: hasPlayed ? "playedRival" : "pendingRival",
+            text: `${hasPlayed ? "✓" : "✕"} ${opponent}`
+        });
 
-        const played =
-            scores[key];
-
-        if (played) {
-
-            grid.innerHTML += `
-                <div class="playedRival">
-                    ✅ ${opponent}
-                </div>
-            `;
-        }
-
-        else {
-
-            grid.innerHTML += `
-                <div class="pendingRival">
-                    ❌ ${opponent}
-                </div>
-            `;
-        }
+        grid.appendChild(item);
     });
 }
 
 function renderMatches(playerName) {
+    const matchesList = document.getElementById("matchesList");
+    const playerMatches = Object.entries(scores)
+        .filter(([key]) => key.split("_")[0] === playerName)
+        .map(([key, score]) => {
+            const [, opponent] = key.split("_");
+            const parsedScore = MLHub.parseScore(score);
 
-    const matchesList =
-        document.getElementById("matchesList");
-
-    matchesList.innerHTML = "";
-
-    let playerMatches = [];
-
-    // RECORRER SCORES
-
-    for (let key in scores) {
-
-        const [p1, p2] = key.split("_");
-
-        // SOLO MATCHES DEL PLAYER
-
-        if (p1 !== playerName) continue;
-
-        const score = scores[key];
-
-        const [a, b] = score
-            .split("-")
-            .map(Number);
-
-        playerMatches.push({
-
-            opponent: p2,
-
-            score,
-
-            win: a > b
+            return {
+                opponent,
+                score,
+                win: parsedScore ? parsedScore.a > parsedScore.b : false
+            };
         });
+
+    matchesList.textContent = "";
+
+    if (playerMatches.length === 0) {
+        matchesList.appendChild(
+            MLHub.createElement("div", {
+                className: "matchItem",
+                text: "Sin resultados registrados."
+            })
+        );
+        return;
     }
 
-    // MOSTRAR
+    playerMatches.forEach((match) => {
+        const item = MLHub.createElement("div", {
+            className: `matchItem ${match.win ? "winMatch" : "loseMatch"}`
+        });
+        const score = MLHub.createElement("span", {
+            text: `${playerName} ${match.score} ${match.opponent}`
+        });
+        const result = MLHub.createElement("span", {
+            text: match.win ? "Victoria" : "Derrota"
+        });
 
-    playerMatches.forEach(match => {
-
-        matchesList.innerHTML += `
-
-        <div class="matchItem ${match.win ? "winMatch" : "loseMatch"}">
-
-            <span>
-                ${playerName} ${match.score} ${match.opponent}
-            </span>
-
-            <span>
-                ${match.win ? "Victoria" : "Derrota"}
-            </span>
-
-        </div>
-        `;
+        item.append(score, result);
+        matchesList.appendChild(item);
     });
 }
 
 function updateProgress(playerName) {
+    const playedCount = players.filter((opponent) => {
+        if (opponent === playerName) return false;
 
-    let playedCount = 0;
-
-    players.forEach(opponent => {
-
-        if (opponent === playerName) return;
-
-        const key =
-            playerName + "_" + opponent;
-
-        if (scores[key]) {
-
-            playedCount++;
-        }
-    });
-
-    // TOTAL POSIBLE
-
-    const totalPossible =
-        players.length - 1;
-
-    // %
-
+        return Boolean(scores[MLHub.getScoreKey(playerName, opponent)]);
+    }).length;
+    const totalPossible = players.length - 1;
     const progress =
-        totalPossible > 0
-            ? (playedCount / totalPossible) * 100
-            : 0;
+        totalPossible > 0 ? (playedCount / totalPossible) * 100 : 0;
 
-    // TEXTO
-
-    document.getElementById("progressText")
-        .innerText =
-        `${playedCount} / ${totalPossible}`;
-
-    // BARRA
-
-    document.getElementById("progressFill")
-        .style.width = `${progress}%`;
+    MLHub.setText("progressText", `${playedCount} / ${totalPossible}`);
+    document.getElementById("progressFill").style.width = `${progress}%`;
 }
-
-// CHANGE
 
 document
     .getElementById("profileSelector")
-    .addEventListener("change", (e) => {
-
-        renderProfile(e.target.value);
+    .addEventListener("input", (event) => {
+        renderProfile(event.target.value);
     });
 
 loadData();
