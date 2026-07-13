@@ -1685,3 +1685,79 @@ body {
 
     color: #ff7a59;
 }
+
+/* PLAYER STATUS */
+
+.statusControls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.statusControls input {
+    width: 260px;
+    padding: 14px 18px;
+
+    border: none;
+    border-radius: 14px;
+    outline: none;
+
+    background: #111827;
+    color: white;
+
+    font-size: 0.95rem;
+}
+
+.statusBadge {
+    min-width: 110px;
+    padding: 10px 16px;
+
+    border-radius: 999px;
+
+    text-align: center;
+    font-weight: 700;
+}
+
+.statusActive {
+    background: rgba(167, 243, 208, 0.18);
+    color: #6ee7b7;
+}
+
+.statusInactive {
+    background: rgba(252, 165, 165, 0.18);
+    color: #fca5a5;
+}
+
+.statusUnknown {
+    background: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+}
+
+.statusBtn {
+    padding: 14px 24px;
+
+    border: none;
+    border-radius: 12px;
+
+    background: #14b8d4;
+    color: white;
+
+    cursor: pointer;
+    font-weight: 700;
+
+    transition: 0.3s;
+}
+
+.statusBtn:hover:not(:disabled) {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 0 20px rgba(20, 184, 212, 0.4);
+}
+
+.statusBtn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}

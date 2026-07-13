@@ -60,6 +60,20 @@
                     <input type="text" id="renameInput" placeholder="Nuevo nombre">
                     <button class="saveBtn" id="renameBtn">Actualizar nombre</button>
                 </div>
+
+                <div class="statusControls">
+
+                    <input list="playersList" id="statusPlayerSelect" placeholder="Jugador para cambiar estado">
+
+                    <span id="playerStatusBadge" class="statusBadge statusUnknown">
+                        Selecciona un jugador
+                    </span>
+
+                    <button class="statusBtn" id="toggleStatusBtn" disabled>
+                        Cambiar estado
+                    </button>
+
+                </div>
             </div>
 
             <div class="adminGroup">

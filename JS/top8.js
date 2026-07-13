@@ -1,17 +1,20 @@
 let players = [];
 let scores = {};
+let playerStatus = {};
 
 function loadData() {
     MLHub.subscribeRankingData((data) => {
         players = data.players;
         scores = data.scores;
+        playerStatus = data.playerStatus;
 
         renderTop8();
     });
 }
 
 function renderTop8() {
-    const ranking = MLHub.calculateRanking(players, scores);
+    const fullRanking = MLHub.calculateRanking(players, scores);
+    const ranking = MLHub.getActiveRanking(fullRanking, playerStatus);
     const podium = document.getElementById("podiumContainer");
     const leaderboard = document.getElementById("leaderboardList");
 

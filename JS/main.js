@@ -1,10 +1,12 @@
 let players = [];
 let scores = {};
+let playerStatus = {};
 
 function loadData() {
     MLHub.subscribeRankingData((data) => {
         players = data.players;
         scores = data.scores;
+        playerStatus = data.playerStatus;
 
         updateHomeStats();
     });
@@ -16,11 +18,21 @@ function updateHomeStats() {
     MLHub.setText("matchesCount", Object.keys(scores).length);
 
     const ranking = MLHub.calculateRanking(players, scores, 2);
-    updateFeaturedPlayer(ranking);
+
+    const activeRanking = MLHub.getActiveRanking(ranking, playerStatus);
+
+    updateFeaturedPlayer(activeRanking);
 }
 
 function updateFeaturedPlayer(ranking) {
-    if (ranking.length === 0) return;
+    if (ranking.length === 0) {
+        MLHub.setText("featuredName", "Sin jugador activo");
+        MLHub.setText("featuredWR", "0%");
+        MLHub.setText("featuredWins", "0");
+        MLHub.setText("featuredRank", "#-");
+
+        return;
+    }
 
     const topPlayer = ranking[0];
 

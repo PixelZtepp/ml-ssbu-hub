@@ -11,16 +11,21 @@ const MLHub = (() => {
 
                 callback({
                     players: Array.isArray(data.players) ? data.players : [],
-                    scores: data.scores || {}
+                    scores: data.scores || {},
+                    playerStatus: data.playerStatus || {}
                 });
             });
     }
 
-    function saveRankingData(players, scores) {
+    function saveRankingData(players, scores, playerStatus = {}) {
         return db
             .collection(RANKING_COLLECTION)
             .doc(RANKING_DOCUMENT)
-            .set({ players, scores });
+            .set({
+                players,
+                scores,
+                playerStatus
+            });
     }
 
     function getScoreKey(playerA, playerB) {
@@ -203,6 +208,16 @@ const MLHub = (() => {
         });
     }
 
+    function isPlayerActive(playerName, playerStatus = {}) {
+        return playerStatus[playerName] !== false;
+    }
+
+    function getActiveRanking(ranking, playerStatus = {}) {
+        return ranking.filter((player) =>
+            isPlayerActive(player.name, playerStatus)
+        );
+    }
+
     return {
         calculateRanking,
         createElement,
@@ -217,6 +232,8 @@ const MLHub = (() => {
         saveRankingData,
         setImage,
         setText,
+        getActiveRanking,
+        isPlayerActive,
         subscribeRankingData
     };
 })();

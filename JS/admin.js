@@ -3,6 +3,7 @@ const ADMIN_EMAIL = "luisangellc1510@gmail.com";
 let isAdmin = false;
 let players = [];
 let scores = {};
+let playerStatus = {};
 
 firebase.auth().onAuthStateChanged((user) => {
     isAdmin = Boolean(user && user.email === ADMIN_EMAIL);
@@ -11,7 +12,7 @@ firebase.auth().onAuthStateChanged((user) => {
 });
 
 async function save() {
-    await MLHub.saveRankingData(players, scores);
+    await MLHub.saveRankingData(players, scores, playerStatus);
 }
 
 async function deletePlayer(playerName) {
@@ -24,6 +25,8 @@ async function deletePlayer(playerName) {
             return p1 !== playerName && p2 !== playerName;
         })
     );
+
+    delete playerStatus[playerName];
 
     await save();
 }
@@ -48,6 +51,12 @@ async function renamePlayer(oldName, newName) {
         })
     );
 
+    if (Object.prototype.hasOwnProperty.call(playerStatus,oldName)) 
+        {
+            playerStatus[newName] = playerStatus[oldName];
+            delete playerStatus[oldName];
+        }
+
     await save();
 }
 
@@ -55,6 +64,7 @@ function loadData() {
     MLHub.subscribeRankingData((data) => {
         players = data.players;
         scores = data.scores;
+        playerStatus = data.playerStatus;
 
         renderMatrix();
     });
@@ -82,7 +92,16 @@ function updateSelectors() {
     const selectedDelete = deleteSelect.value;
     const selectedRename = renameSelect.value;
 
+    const statusSelect = document.getElementById("statusPlayerSelect");
+    const selectedStatus = statusSelect?.value || "";
+
     MLHub.fillDatalist(playersList, players);
+
+    if (statusSelect) {
+        statusSelect.value = selectedStatus;
+    }
+
+updateStatusDisplay();
 
     p1.value = selected1;
     p2.value = selected2;
@@ -107,6 +126,72 @@ function updateAdminVisibility() {
     applyPermissions();
 }
 
+function updateStatusDisplay() {
+    const playerName =
+        document.getElementById("statusPlayerSelect").value;
+
+    const badge =
+        document.getElementById("playerStatusBadge");
+
+    const button =
+        document.getElementById("toggleStatusBtn");
+
+    if (!playerName || !players.includes(playerName)) {
+        badge.textContent = "Selecciona un jugador";
+        badge.className = "statusBadge statusUnknown";
+
+        button.textContent = "Cambiar estado";
+        button.disabled = true;
+
+        return;
+    }
+
+    const isActive =
+        MLHub.isPlayerActive(playerName, playerStatus);
+
+    badge.textContent =
+        isActive ? "Activo" : "Inactivo";
+
+    badge.className =
+        `statusBadge ${isActive
+            ? "statusActive"
+            : "statusInactive"
+        }`;
+
+    button.textContent =
+        isActive ? "Desactivar" : "Activar";
+
+    button.disabled = false;
+}
+
+async function togglePlayerStatus() {
+    const playerName =
+        document.getElementById("statusPlayerSelect").value;
+
+    if (!playerName || !players.includes(playerName)) {
+        alert("Selecciona un jugador válido.");
+        return;
+    }
+
+    const isActive =
+        MLHub.isPlayerActive(playerName, playerStatus);
+
+    const action =
+        isActive ? "desactivar" : "activar";
+
+    const confirmed = confirm(
+        `¿Deseas ${action} a ${playerName}?`
+    );
+
+    if (!confirmed) return;
+
+    playerStatus[playerName] = !isActive;
+
+    await save();
+
+    updateStatusDisplay();
+}
+
 function setupControls() {
     document.getElementById("addPlayerBtn").addEventListener("click", addPlayer);
     document.getElementById("saveBtn").addEventListener("click", saveScore);
@@ -128,6 +213,14 @@ function setupControls() {
     document
         .getElementById("renameBtn")
         .addEventListener("click", handleRenamePlayer);
+
+    document
+        .getElementById("statusPlayerSelect")
+        .addEventListener("input",updateStatusDisplay);
+
+    document
+        .getElementById("toggleStatusBtn")
+        .addEventListener("click",togglePlayerStatus);
 }
 
 async function addPlayer() {
@@ -142,6 +235,7 @@ async function addPlayer() {
     }
 
     players.push(newPlayer);
+    playerStatus[newPlayer] = true;
     await save();
 
     input.value = "";
