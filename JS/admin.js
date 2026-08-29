@@ -127,16 +127,11 @@ function updateAdminVisibility() {
 }
 
 function updateStatusDisplay() {
-    const playerName =
-        document.getElementById("statusPlayerSelect").value;
+    const playerName = document.getElementById("statusPlayerSelect").value;
+    const badge = document.getElementById("playerStatusBadge");
+    const button = document.getElementById("toggleStatusBtn");
 
-    const badge =
-        document.getElementById("playerStatusBadge");
-
-    const button =
-        document.getElementById("toggleStatusBtn");
-
-    if (!playerName || !players.includes(playerName)) {
+    if (!playerName || !players.includes(playerName)) { 
         badge.textContent = "Selecciona un jugador";
         badge.className = "statusBadge statusUnknown";
 
