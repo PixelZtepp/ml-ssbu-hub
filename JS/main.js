@@ -15,7 +15,7 @@ function loadData() {
 function updateHomeStats() {
     MLHub.setText("playersCount", players.length);
     MLHub.setText("setsCount", MLHub.getUniqueSetsCount(scores));
-    MLHub.setText("matchesCount", Object.keys(scores).length);
+    MLHub.setText("matchesCount", MLHub.getTotalGamesCount(scores));
 
     const ranking = MLHub.calculateRanking(players, scores, 2);
 

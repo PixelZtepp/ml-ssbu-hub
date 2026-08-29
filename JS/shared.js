@@ -102,6 +102,33 @@ const MLHub = (() => {
         return uniqueSets.size;
     }
 
+    function getTotalGamesCount(scores) {
+        const processedSets = new Set();
+        let totalGames = 0;
+
+        Object.entries(scores).forEach(([key, score]) => {
+            const players = key.split("_");
+
+            if (players.length !== 2) return;
+
+            const uniqueKey = [...players]
+                .sort()
+                .join("_");
+
+            if (processedSets.has(uniqueKey)) return;
+
+            const parsedScore = parseScore(score);
+
+            if (!parsedScore) return;
+
+            totalGames += parsedScore.a + parsedScore.b;
+
+            processedSets.add(uniqueKey);
+        });
+
+        return totalGames;
+    }
+
     function getSplashPath(playerName) {
         return `ASSETS/SplashArt/${playerName.toLowerCase()}.png`;
     }
@@ -227,6 +254,7 @@ const MLHub = (() => {
         getSplashPath,
         getStockPath,
         getUniqueSetsCount,
+        getTotalGamesCount,
         parseScore,
         renderRankingMatrix,
         saveRankingData,
