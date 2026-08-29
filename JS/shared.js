@@ -1,6 +1,7 @@
 const MLHub = (() => {
     const RANKING_COLLECTION = "ranking";
     const RANKING_DOCUMENT = "data";
+    const SEASONS_COLLECTION = "seasons";
 
     function subscribeRankingData(callback) {
         return db
@@ -25,6 +26,90 @@ const MLHub = (() => {
                 players,
                 scores,
                 playerStatus
+            });
+    }
+
+    function getSeason(seasonId) {
+        return db
+            .collection(SEASONS_COLLECTION)
+            .doc(seasonId)
+            .get()
+            .then((doc) => {
+                if (!doc.exists) {
+                    return null;
+                }
+
+                return {
+                    id: doc.id,
+                    ...doc.data()
+                };
+            });
+    }
+
+    function subscribeSeason(seasonId, callback) {
+        return db
+            .collection(SEASONS_COLLECTION)
+            .doc(seasonId)
+            .onSnapshot((doc) => {
+                if (!doc.exists) {
+                    callback(null);
+                    return;
+                }
+
+                callback({
+                    id: doc.id,
+                    ...doc.data()
+                });
+            });
+    }
+
+    function getSeasons() {
+        return db
+            .collection(SEASONS_COLLECTION)
+            .orderBy("startDate", "desc")
+            .get()
+            .then((snapshot) =>
+                snapshot.docs.map((doc) => ({
+                    id: doc.id,
+                    ...doc.data()
+                }))
+            );
+    }
+
+    function createSeasonSnapshot({
+        id,
+        name,
+        startDate,
+        endDate,
+        players,
+        scores,
+        playerStatus
+    }) {
+        const ranking = calculateRanking(players, scores, 2);
+
+        return db
+            .collection(SEASONS_COLLECTION)
+            .doc(id)
+            .set({
+                name,
+                startDate,
+                endDate,
+                status: "closed",
+
+                players,
+                scores,
+                playerStatus,
+
+                stats: {
+                    players: players.length,
+                    sets: getUniqueSetsCount(scores),
+                    games: getTotalGamesCount(scores)
+                },
+
+                ranking,
+
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                closedAt: firebase.firestore.FieldValue.serverTimestamp()
             });
     }
 
@@ -262,6 +347,10 @@ const MLHub = (() => {
         setText,
         getActiveRanking,
         isPlayerActive,
-        subscribeRankingData
+        subscribeRankingData,
+        createSeasonSnapshot,
+        getSeason,
+        getSeasons,
+        subscribeSeason
     };
 })();

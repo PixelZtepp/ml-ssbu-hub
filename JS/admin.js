@@ -51,11 +51,10 @@ async function renamePlayer(oldName, newName) {
         })
     );
 
-    if (Object.prototype.hasOwnProperty.call(playerStatus,oldName)) 
-        {
-            playerStatus[newName] = playerStatus[oldName];
-            delete playerStatus[oldName];
-        }
+    if (Object.prototype.hasOwnProperty.call(playerStatus, oldName)) {
+        playerStatus[newName] = playerStatus[oldName];
+        delete playerStatus[oldName];
+    }
 
     await save();
 }
@@ -101,7 +100,7 @@ function updateSelectors() {
         statusSelect.value = selectedStatus;
     }
 
-updateStatusDisplay();
+    updateStatusDisplay();
 
     p1.value = selected1;
     p2.value = selected2;
@@ -131,7 +130,7 @@ function updateStatusDisplay() {
     const badge = document.getElementById("playerStatusBadge");
     const button = document.getElementById("toggleStatusBtn");
 
-    if (!playerName || !players.includes(playerName)) { 
+    if (!playerName || !players.includes(playerName)) {
         badge.textContent = "Selecciona un jugador";
         badge.className = "statusBadge statusUnknown";
 
@@ -193,6 +192,7 @@ function setupControls() {
     document.getElementById("resetBtn").addEventListener("click", resetScore);
     document.getElementById("p1").addEventListener("input", renderMatrix);
     document.getElementById("p2").addEventListener("input", renderMatrix);
+    document.getElementById("closeSeasonBtn").addEventListener("click", closeSeason);
 
     document.getElementById("clearSelectionBtn").addEventListener("click", () => {
         document.getElementById("p1").value = "";
@@ -211,11 +211,11 @@ function setupControls() {
 
     document
         .getElementById("statusPlayerSelect")
-        .addEventListener("input",updateStatusDisplay);
+        .addEventListener("input", updateStatusDisplay);
 
     document
         .getElementById("toggleStatusBtn")
-        .addEventListener("click",togglePlayerStatus);
+        .addEventListener("click", togglePlayerStatus);
 }
 
 async function addPlayer() {
@@ -324,6 +324,57 @@ async function handleRenamePlayer() {
     await renamePlayer(oldName, newName);
 
     newNameInput.value = "";
+}
+
+async function closeSeason() {
+    if (!isAdmin) return;
+
+    const id = document
+        .getElementById("seasonId")
+        .value
+        .trim();
+
+    const name = document
+        .getElementById("seasonName")
+        .value
+        .trim();
+
+    const startDate =
+        document.getElementById("seasonStartDate").value;
+
+    const endDate =
+        document.getElementById("seasonEndDate").value;
+
+    if (!id || !name || !startDate || !endDate) {
+        alert("Completa todos los datos de la temporada.");
+        return;
+    }
+
+    const confirmed = confirm(
+        `¿Cerrar "${name}"?\n\n` +
+        `Jugadores: ${players.length}\n` +
+        `Sets: ${MLHub.getUniqueSetsCount(scores)}\n` +
+        `Partidas: ${MLHub.getTotalGamesCount(scores)}`
+    );
+
+    if (!confirmed) return;
+
+    try {
+        await MLHub.createSeasonSnapshot({
+            id,
+            name,
+            startDate,
+            endDate,
+            players,
+            scores,
+            playerStatus
+        });
+
+        alert("Temporada guardada correctamente.");
+    } catch (error) {
+        console.error(error);
+        alert("Ocurrió un error al guardar la temporada.");
+    }
 }
 
 loadData();

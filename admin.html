@@ -110,6 +110,30 @@
         </div>
     </section>
 
+    <section class="seasonAdminSection">
+        <h2>Gestión de temporada</h2>
+
+        <div class="seasonControls">
+            <input type="text" id="seasonId" placeholder="abril-julio-2026">
+
+            <input type="text" id="seasonName" placeholder="Temporada Abril - Julio 2026">
+
+            <label>
+                Fecha de inicio
+                <input type="date" id="seasonStartDate">
+            </label>
+
+            <label>
+                Fecha de finalización
+                <input type="date" id="seasonEndDate">
+            </label>
+
+            <button id="closeSeasonBtn">
+                Cerrar temporada
+            </button>
+        </div>
+    </section>
+
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
