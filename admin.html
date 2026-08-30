@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel | ML SSBU HUB</title>
 
+    <link rel="icon" type="image/png" href="ASSETS/logo.png">
     <link rel="stylesheet" href="CSS/style.css">
     <link
         href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@300;400;500;600&display=swap"
@@ -41,162 +42,128 @@
     </section>
 
     <section class="controlsSection" id="adminPanel" style="display: none;">
-    <div class="controlsCard">
+        <div class="controlsCard">
 
-        <div class="adminGroup">
-            <h3>Gestión de jugadores</h3>
+            <div class="adminGroup">
+                <h3>Gestión de jugadores</h3>
 
-            <div class="scoreControls">
-                <input type="text" id="newPlayerInput" placeholder="Nuevo jugador">
-                <button class="saveBtn" id="addPlayerBtn">Agregar jugador</button>
+                <div class="scoreControls">
+                    <input type="text" id="newPlayerInput" placeholder="Nuevo jugador">
+                    <button class="saveBtn" id="addPlayerBtn">Agregar jugador</button>
+                </div>
+
+                <div class="scoreControls">
+                    <input list="playersList" id="deletePlayerSelect" placeholder="Jugador a eliminar">
+                    <button class="resetBtn" id="deletePlayerBtn">Eliminar jugador</button>
+                </div>
+
+                <div class="scoreControls">
+                    <input list="playersList" id="renamePlayerSelect" placeholder="Jugador a renombrar">
+                    <input type="text" id="renameInput" placeholder="Nuevo nombre">
+                    <button class="saveBtn" id="renameBtn">Actualizar nombre</button>
+                </div>
+
+                <div class="statusControls">
+
+                    <input list="playersList" id="statusPlayerSelect" placeholder="Jugador para cambiar estado">
+
+                    <span id="playerStatusBadge" class="statusBadge statusUnknown">
+                        Selecciona un jugador
+                    </span>
+
+                    <button class="statusBtn" id="toggleStatusBtn" disabled>
+                        Cambiar estado
+                    </button>
+
+                </div>
             </div>
 
-            <div class="scoreControls">
-                <input list="playersList" id="deletePlayerSelect" placeholder="Jugador a eliminar">
-                <button class="resetBtn" id="deletePlayerBtn">Eliminar jugador</button>
+
+            <div class="adminGroup">
+                <h3>Gestión de resultados</h3>
+
+                <div class="playerSelectors">
+                    <input list="playersList" id="p1" placeholder="Jugador 1">
+
+                    <span>VS</span>
+
+                    <input list="playersList" id="p2" placeholder="Jugador 2">
+
+                    <button id="clearSelectionBtn">
+                        Limpiar
+                    </button>
+                </div>
+
+                <datalist id="playersList"></datalist>
+
+                <div class="scoreControls">
+                    <input type="text" id="scoreInput" placeholder="5-3">
+
+                    <button class="saveBtn" id="saveBtn">
+                        Guardar
+                    </button>
+
+                    <button class="resetBtn" id="resetBtn">
+                        Borrar
+                    </button>
+                </div>
             </div>
 
-            <div class="scoreControls">
-                <input list="playersList" id="renamePlayerSelect" placeholder="Jugador a renombrar">
-                <input type="text" id="renameInput" placeholder="Nuevo nombre">
-                <button class="saveBtn" id="renameBtn">Actualizar nombre</button>
+
+            <div class="adminGroup seasonAdminGroup">
+                <h3>Gestión de temporada</h3>
+
+                <div class="seasonFields">
+
+                    <div class="seasonField">
+                        <label for="seasonId">
+                            ID de temporada
+                        </label>
+
+                        <input type="text" id="seasonId" placeholder="abril-julio-2026">
+                    </div>
+
+                    <div class="seasonField">
+                        <label for="seasonName">
+                            Nombre
+                        </label>
+
+                        <input type="text" id="seasonName" placeholder="Temporada Abril - Julio 2026">
+                    </div>
+
+                    <div class="seasonField">
+                        <label for="seasonStartDate">
+                            Fecha de inicio
+                        </label>
+
+                        <input type="date" id="seasonStartDate">
+                    </div>
+
+                    <div class="seasonField">
+                        <label for="seasonEndDate">
+                            Fecha de finalización
+                        </label>
+
+                        <input type="date" id="seasonEndDate">
+                    </div>
+
+                </div>
+
+                <div class="seasonActions">
+
+                    <button id="closeSeasonBtn" class="saveBtn">
+                        Cerrar temporada
+                    </button>
+
+                    <button id="resetSeasonBtn" class="resetBtn">
+                        Iniciar nueva temporada
+                    </button>
+
+                </div>
             </div>
 
-            <div class="statusControls">
-
-                <input
-                    list="playersList"
-                    id="statusPlayerSelect"
-                    placeholder="Jugador para cambiar estado"
-                >
-
-                <span
-                    id="playerStatusBadge"
-                    class="statusBadge statusUnknown">
-                    Selecciona un jugador
-                </span>
-
-                <button
-                    class="statusBtn"
-                    id="toggleStatusBtn"
-                    disabled>
-                    Cambiar estado
-                </button>
-
-            </div>
         </div>
-
-
-        <div class="adminGroup">
-            <h3>Gestión de resultados</h3>
-
-            <div class="playerSelectors">
-                <input list="playersList" id="p1" placeholder="Jugador 1">
-
-                <span>VS</span>
-
-                <input list="playersList" id="p2" placeholder="Jugador 2">
-
-                <button id="clearSelectionBtn">
-                    Limpiar
-                </button>
-            </div>
-
-            <datalist id="playersList"></datalist>
-
-            <div class="scoreControls">
-                <input
-                    type="text"
-                    id="scoreInput"
-                    placeholder="5-3">
-
-                <button
-                    class="saveBtn"
-                    id="saveBtn">
-                    Guardar
-                </button>
-
-                <button
-                    class="resetBtn"
-                    id="resetBtn">
-                    Borrar
-                </button>
-            </div>
-        </div>
-
-
-        <div class="adminGroup seasonAdminGroup">
-            <h3>Gestión de temporada</h3>
-
-            <div class="seasonFields">
-
-                <div class="seasonField">
-                    <label for="seasonId">
-                        ID de temporada
-                    </label>
-
-                    <input
-                        type="text"
-                        id="seasonId"
-                        placeholder="abril-julio-2026"
-                    >
-                </div>
-
-                <div class="seasonField">
-                    <label for="seasonName">
-                        Nombre
-                    </label>
-
-                    <input
-                        type="text"
-                        id="seasonName"
-                        placeholder="Temporada Abril - Julio 2026"
-                    >
-                </div>
-
-                <div class="seasonField">
-                    <label for="seasonStartDate">
-                        Fecha de inicio
-                    </label>
-
-                    <input
-                        type="date"
-                        id="seasonStartDate"
-                    >
-                </div>
-
-                <div class="seasonField">
-                    <label for="seasonEndDate">
-                        Fecha de finalización
-                    </label>
-
-                    <input
-                        type="date"
-                        id="seasonEndDate"
-                    >
-                </div>
-
-            </div>
-
-            <div class="seasonActions">
-
-                <button
-                    id="closeSeasonBtn"
-                    class="saveBtn">
-                    Cerrar temporada
-                </button>
-
-                <button
-                    id="resetSeasonBtn"
-                    class="resetBtn">
-                    Iniciar nueva temporada
-                </button>
-
-            </div>
-        </div>
-
-    </div>
-</section>
+    </section>
 
     <section class="matrixSection">
         <div class="matrixCard">
