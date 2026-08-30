@@ -193,6 +193,7 @@ function setupControls() {
     document.getElementById("p1").addEventListener("input", renderMatrix);
     document.getElementById("p2").addEventListener("input", renderMatrix);
     document.getElementById("closeSeasonBtn").addEventListener("click", closeSeason);
+    document.getElementById("resetSeasonBtn").addEventListener("click",resetCurrentSeason);
 
     document.getElementById("clearSelectionBtn").addEventListener("click", () => {
         document.getElementById("p1").value = "";
@@ -372,8 +373,74 @@ async function closeSeason() {
 
         alert("Temporada guardada correctamente.");
     } catch (error) {
-        console.error(error);
-        alert("Ocurrió un error al guardar la temporada.");
+        console.error("Error al guardar temporada:", error);
+
+        alert(
+            "Ocurrió un error al guardar la temporada:\n\n" +
+            error.message
+        );
+    }
+}
+
+async function resetCurrentSeason() {
+    if (!isAdmin) return;
+
+    const setsCount =
+        MLHub.getUniqueSetsCount(scores);
+
+    const gamesCount =
+        MLHub.getTotalGamesCount(scores);
+
+    const confirmed = confirm(
+        "¿Iniciar una nueva temporada?\n\n" +
+        "Se conservarán:\n" +
+        "• Todos los jugadores\n" +
+        "• El estado activo/inactivo de cada jugador\n\n" +
+        "Se eliminarán del ranking actual:\n" +
+        `• ${setsCount} sets\n` +
+        `• ${gamesCount} partidas\n` +
+        "• Todos los resultados de la matriz\n" +
+        "• Todas las estadísticas competitivas\n\n" +
+        "La temporada histórica guardada NO será modificada.\n\n" +
+        "Esta acción no se puede deshacer."
+    );
+
+    if (!confirmed) return;
+
+    const secondConfirmation = confirm(
+        "Confirmación final:\n\n" +
+        "¿Seguro que deseas vaciar todos los resultados actuales?"
+    );
+
+    if (!secondConfirmation) return;
+
+    try {
+        // Conservamos players y playerStatus.
+        // Solo reiniciamos los resultados.
+        scores = {};
+
+        await MLHub.saveRankingData(
+            players,
+            scores,
+            playerStatus
+        );
+
+        alert(
+            "Nueva temporada preparada correctamente.\n\n" +
+            `Jugadores conservados: ${players.length}\n` +
+            "Los estados activo/inactivo también se conservaron."
+        );
+
+    } catch (error) {
+        console.error(
+            "Error al iniciar nueva temporada:",
+            error
+        );
+
+        alert(
+            "No se pudo iniciar la nueva temporada:\n\n" +
+            error.message
+        );
     }
 }
 
